@@ -52,13 +52,13 @@ export function AlertPeople({ coords, demoCenter, called112 }: { coords: LatLon 
     return (
       <section className="alert-box">
         <p className="drill">УЧЕНИЕ</p>
-        <h2>{s.state === 'DISPATCH_FAILED' ? 'Няма свободни доброволци наблизо. Продължавай масажа.' : s.state === 'EMS_ON_SCENE' ? 'Линейката е на място' : s.state === 'CLOSED' ? 'Сигналът е затворен' : 'Доброволци са известени'}</h2>
+        <h2>{s.state === 'DISPATCH_FAILED' ? 'Няма свободни доброволци наблизо. Продължавай сърдечния масаж.' : s.state === 'EMS_ON_SCENE' ? 'Линейката е на място' : s.state === 'CLOSED' ? 'Сигналът е затворен' : 'Доброволци са известени'}</h2>
         <div className="stats">
           <span><b>{s.notified}</b> известени</span>
           <span><b>{s.enRoute}</b> тръгнали</span>
-          <span><b>{s.aedEtaS === null ? '—' : s.aedEtaS === 0 ? 'тук е' : `~${fmtDur(s.aedEtaS)}`}</b> AED идва</span>
+          <span><b>{s.aedEtaS === null ? '—' : s.aedEtaS === 0 ? 'тук е' : `~${fmtDur(s.aedEtaS)}`}</b> дефибрилаторът идва</span>
         </div>
-        <p className="small">Не спирай масажа. Обаждането на 112 остава най-важното.</p>
+        <p className="small">Не спирай сърдечния масаж. Обаждането на 112 остава най-важното.</p>
         <div className="row">
           {!finished && <button className="ghost" onClick={() => api('/api/rpc/report_event', { incidentId: id, type: 'ems_on_scene', deviceId: deviceId() }).then(status.reload)}>Линейката дойде</button>}
           {!finished && <button className="ghost" onClick={() => api('/api/rpc/close_incident', { incidentId: id, cancel: true, deviceId: deviceId() }).then(status.reload)}>Отмени сигнала</button>}

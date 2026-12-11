@@ -40,7 +40,7 @@ export function Shell() {
           <span className="drill">УЧЕНИЕ</span>
           <span className="strip-links">
             {link('', 'Карта')}
-            {link('add', 'Добави AED')}
+            {link('add', 'Добави дефибрилатор')}
             {link('responder', 'Доброволец')}
             {link('console', 'Конзола')}
             {link('coverage', 'Покритие')}

@@ -91,14 +91,14 @@ export function Cpr() {
           ))}
         </ol>
       )}
-      <button ref={circle} className={`circle ${running ? 'on' : ''}`} onClick={toggle} aria-label={running ? 'Спри метронома' : 'Започни масаж'}>
+      <button ref={circle} className={`circle ${running ? 'on' : ''}`} onClick={toggle} aria-label={running ? 'Спри метронома' : 'Започни сърдечен масаж'}>
         {running ? (
           <>
             <span className="count">{count}</span>
             <span className="sub">натискания · {CPR_BPM}/мин</span>
           </>
         ) : (
-          <span className="start">Започни масаж</span>
+          <span className="start">Започни сърдечен масаж</span>
         )}
       </button>
       <label className="voice">

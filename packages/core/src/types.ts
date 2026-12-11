@@ -23,6 +23,8 @@ export interface Aed extends LatLon {
   verifiedAt?: string;
   /** Free-text note about the record itself (provenance, caveats). */
   note?: string;
+  /** Device in a school: after hours the building is closed, so unknown hours read „Достъпен само в учебно време“, not „Часове неизвестни“. */
+  schoolHours?: boolean;
   /** Only for devices whose owner tracks maintenance here: 'tracked' = checks up to date, 'overdue' = something is late. */
   maintenance?: 'tracked' | 'overdue';
 }

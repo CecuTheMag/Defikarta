@@ -6,9 +6,9 @@ import { Coverage } from './Coverage';
 import { PickMap, pinIcon } from './PickMap';
 
 type Tab = 'live' | 'verify' | 'coverage' | 'admin';
-const STATE_BG: Record<string, string> = { DISPATCHING: 'Търсим доброволци', RESPONDING: 'Доброволци на път', ON_SCENE: 'Масаж започнат', AED_ON_SCENE: 'AED на място', DISPATCH_FAILED: 'Няма откликнали', EMS_ON_SCENE: 'Линейката е на място', CLOSED: 'Затворен' };
+const STATE_BG: Record<string, string> = { DISPATCHING: 'Търсим доброволци', RESPONDING: 'Доброволци на път', ON_SCENE: 'Сърдечният масаж е започнат', AED_ON_SCENE: 'Дефибрилаторът е на място', DISPATCH_FAILED: 'Няма откликнали', EMS_ON_SCENE: 'Линейката е на място', CLOSED: 'Затворен' };
 const OFFER_BG: Record<string, string> = { sent: 'изпратена', accepted: 'приета', declined: 'отказана', expired: 'изтекла', withdrawn: 'оттеглена' };
-const ROLE_BG = { cpr: 'масаж', aed_runner: 'AED' } as const;
+const ROLE_BG = { cpr: 'сърдечен масаж', aed_runner: 'дефибрилатор' } as const;
 
 export function Console({ me, goLogin }: { me: Me | null; goLogin: () => void }) {
   const [tab, setTab] = useState<Tab>('live');
@@ -114,7 +114,7 @@ function Live() {
             <div className="stats">
               <span><b>{sel.offers.length}</b> известени</span>
               <span><b>{sel.offers.filter((o: any) => o.status === 'accepted').length}</b> приели</span>
-              <span><b>{fmtDur(sel.public.aedEtaS)}</b> до AED</span>
+              <span><b>{fmtDur(sel.public.aedEtaS)}</b> до дефибрилатор</span>
               <span><b>{fmtDur(sel.public.emsEtaS)}</b> до линейка</span>
             </div>
             <p className="small">Вълна {sel.wave + 1}/3 · старт {new Date(sel.createdAt).toLocaleTimeString('bg-BG')} · {sel.public.called112 ? '112 ✓' : '112 не е потвърден'}</p>
@@ -163,8 +163,8 @@ function Live() {
             <table className="offers">
               <tbody>
                 <tr><td>Първи прие</td><td>{fmtDur(report.times.firstAcceptS)}</td></tr>
-                <tr><td>Масаж на място</td><td>{fmtDur(report.times.cprOnSceneS)}</td></tr>
-                <tr><td>AED на място</td><td>{fmtDur(report.times.aedOnSceneS)}</td></tr>
+                <tr><td>Сърдечен масаж на място</td><td>{fmtDur(report.times.cprOnSceneS)}</td></tr>
+                <tr><td>Дефибрилатор на място</td><td>{fmtDur(report.times.aedOnSceneS)}</td></tr>
                 <tr><td>Линейка (симулирана)</td><td>{fmtDur(report.times.emsOnSceneS)}</td></tr>
               </tbody>
             </table>
@@ -196,7 +196,7 @@ function Verify() {
     <main className="page wide">
       <h1>Проверка</h1>
       <h2>Предложени дефибрилатори ({pending.length})</h2>
-      {pending.length === 0 && <p className="small">Няма чакащи. Добави от „Добави AED“ в менюто.</p>}
+      {pending.length === 0 && <p className="small">Няма чакащи. Добави от „Добави дефибрилатор“ в менюто.</p>}
       {pending.map((s) => (
         <section key={s.id} className="card">
           <strong>{s.payload.name}</strong>

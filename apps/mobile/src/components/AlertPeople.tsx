@@ -51,13 +51,13 @@ export function AlertPeople({ coords }: { coords: LatLon | null }) {
     return (
       <View style={styles.box}>
         <DrillTag />
-        <T v="heading" tone="night">{s.state === 'DISPATCH_FAILED' ? 'Няма свободни доброволци наблизо. Продължавай масажа.' : s.state === 'EMS_ON_SCENE' ? 'Линейката е на място' : s.state === 'CLOSED' ? 'Сигналът е затворен' : 'Доброволци са известени'}</T>
+        <T v="heading" tone="night">{s.state === 'DISPATCH_FAILED' ? 'Няма свободни доброволци наблизо. Продължавай сърдечния масаж.' : s.state === 'EMS_ON_SCENE' ? 'Линейката е на място' : s.state === 'CLOSED' ? 'Сигналът е затворен' : 'Доброволци са известени'}</T>
         <Row gap={24}>
           <Stat tone="night" value={s.notified} label="известени" />
           <Stat tone="night" value={s.enRoute} label="тръгнали" />
-          <Stat tone="night" value={s.aedEtaS === null ? '—' : s.aedEtaS === 0 ? 'тук' : fmtDur(s.aedEtaS)} label="до AED" color={s.aedEtaS === 0 ? '#6CE9A6' : undefined} />
+          <Stat tone="night" value={s.aedEtaS === null ? '—' : s.aedEtaS === 0 ? 'тук' : fmtDur(s.aedEtaS)} label="до дефибрилатор" color={s.aedEtaS === 0 ? '#6CE9A6' : undefined} />
         </Row>
-        <T v="caption" tone="night">Не спирай масажа. Обаждането на 112 остава най-важното.</T>
+        <T v="caption" tone="night">Не спирай сърдечния масаж. Обаждането на 112 остава най-важното.</T>
         {!finished && <Button kind="nightGhost" title="Линейката дойде" onPress={() => api('/api/rpc/report_event', { incidentId: id, type: 'ems_on_scene', deviceId: deviceId() }).then(status.reload)} />}
         {!finished && <Button kind="nightGhost" title="Отмени сигнала" onPress={() => api('/api/rpc/close_incident', { incidentId: id, cancel: true, deviceId: deviceId() }).then(status.reload)} />}
         {finished && <Button kind="nightGhost" title="Готово" onPress={() => remember(null)} />}

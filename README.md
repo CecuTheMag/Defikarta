@@ -72,9 +72,9 @@ The site ships inside the Expo web export (`apps/mobile/public`), so there is no
 `npm run dev`, open http://127.0.0.1:5180. Every screen carries a yellow „УЧЕНИЕ“ strip: this environment has 18 simulated responders. The AEDs on its map are the real ones listed under [AED data](#aed-data-where-every-point-comes-from); there are no made-up devices.
 
 1. **Dispatcher**: `#/login` → Диспечер → Конзола → tap the map → „Стартирай учение“. Watch offers go out in waves, responders accept, one runs for the AED, and read the drill report.
-2. **Responder**: log in as Доброволец in another tab and finish „Готовност“ (terms, location consent, the 5-question knowledge check), set a position, „Достъпен съм“, then start a drill nearby. Accept „Нося AED“ and use „Симулирай придвижване“. „⚠ Опасно е — оттеглям се“ pulls out without counting as a decline.
-3. **Bystander**: „Някой припадна“ → 112 → CPR guide → „Безопасно ли е?“ → „Извикай обучени хора наблизо“ (flag `public_alerts`). „Не“ sends nobody.
-4. **Add an AED → verify**: „Добави AED“, then Верификатор → Конзола → Проверка.
+2. **Responder**: log in as Доброволец in another tab and finish „Готовност“ (terms, location consent, the 5-question knowledge check), set a position, „Достъпен съм“, then start a drill nearby. Accept „Нося дефибрилатор“ and use „Симулирай придвижване“. „⚠ Опасно е — оттеглям се“ pulls out without counting as a decline.
+3. **Bystander**: „Човек в безсъзнание“ → 112 → CPR guide → „Безопасно ли е?“ → „Извикай обучени хора наблизо“ (flag `public_alerts`). „Не“ sends nobody.
+4. **Add an AED → verify**: „Добави дефибрилатор“, then Верификатор → Конзола → Проверка.
 5. **Coverage**: Покритие shows the walking-time heatmap for now / weekday / night / 24/7-only.
 6. **Organisation** (the paid side): log in as Отговорник безопасност → Организация. A demo employer with 3 sites and 10 items (4 AEDs, extinguishers, first-aid kits): what is due, reminders (simulated e-mails), the draft-ordinance checklist, a CSV report. The demo employer's AEDs stay in its registry; press „Покажи на картата“ on one to list it during a drill. A listed AED shows „✓ поддръжката се следи“ or „⚠ просрочена“ on the map, and one with an expired battery or pads is never offered to a runner.
 
@@ -174,12 +174,12 @@ These need a phone call or a visit before they can go on the map.
 1. Found one in a public source? Add it to `seed.ts` with the building's coordinates and a `note` naming the source and date, then add a row here.
 2. Checked it in person? Add it to OpenStreetMap (`emergency=defibrillator`, `defibrillator:location`, `opening_hours`, `access`, `indoor`) and remove the seed entry. The app merges records within 40 m, so nothing shows twice in between.
 
-Missing or unparseable `opening_hours` show as „Часове неизвестни“, never as open.
+Missing or unparseable `opening_hours` show as „Часове неизвестни“, never as open. For devices in schools (`schoolHours: true` in `seed.ts`) the label is „Достъпен само в учебно време“: the schools that answered say the building is closed after hours and the device cannot be taken.
 
 ## Safety
 
 - 112 is always the first screen of the emergency flow.
-- CPR texts follow ERC 2021 hands-only CPR and **must be reviewed by a certified instructor (БЧК / „Първите три минути“) before public release.**
+- CPR texts follow the ERC 2025 guidelines (hands-only for untrained bystanders). The order is: check response → 112 on speaker → check breathing while it connects → send someone for a defibrillator → compressions. БЧК Стара Загора and „Първите три минути“ reviewed the texts in November 2026; their **written confirmation of the final wording is still required before public release.**
 - Live (non-drill) volunteer alerts stay off until the five questions in [docs/SUNDAY.md §5](docs/SUNDAY.md#5-доброволците-петте-въпроса) have signed-off answers. The volunteer terms in `packages/core/src/safety.ts` are a draft for legal review.
 
 ## Next

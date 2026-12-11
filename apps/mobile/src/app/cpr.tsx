@@ -75,6 +75,12 @@ export default function Cpr() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <T v="bodyStrong" tone="night">{s.title}</T>
                   <T v="body" tone="night" color={colors.nightText2}>{s.body}</T>
+                  {/* Step 3 sends someone for the defibrillator, so the nearest one sits right under it. */}
+                  {i === 2 && nearest && (
+                    <View style={[styles.aed, { marginTop: 8 }]}>
+                      <AedCard aed={nearest} tone="night" overline="Най-близкият дефибрилатор" />
+                    </View>
+                  )}
                 </View>
               </View>
             ))}
@@ -84,7 +90,7 @@ export default function Cpr() {
 
       <View style={styles.circleWrap}>
         <Pulse key={running ? "on" : "off"} color={colors.red} size={260} rings={running ? 1 : 2} period={running ? BEAT_INTERVAL_MS * 4 : 2400}>
-          <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={running ? `Спри метронома. ${count} натискания` : 'Започни масаж'}>
+          <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={running ? `Спри метронома. ${count} натискания` : 'Започни сърдечен масаж'}>
             <Animated.View style={[styles.circle, running && styles.circleOn, { transform: [{ scale: pulse }] }]}>
               {running ? (
                 <>
@@ -98,7 +104,7 @@ export default function Cpr() {
                 </>
               ) : (
                 <>
-                  <Text style={styles.start} maxFontSizeMultiplier={1.2}>Започни{'\n'}масаж</Text>
+                  <Text style={styles.start} maxFontSizeMultiplier={1.2}>Започни{'\n'}сърдечен{'\n'}масаж</Text>
                   <T v="label" tone="night" color="rgba(255,255,255,0.8)">докосни за метронома</T>
                 </>
               )}
@@ -122,9 +128,9 @@ export default function Cpr() {
       {/* Only reached through „Обадих се“ on step 1, so 112 has been called. Hidden when the server is unreachable. */}
       {config?.flags.public_alerts && <AlertPeople coords={coords} />}
 
-      {nearest && (
+      {running && nearest && (
         <View style={styles.aed}>
-          <AedCard aed={nearest} tone="night" overline="Пратете някой за този дефибрилатор" />
+          <AedCard aed={nearest} tone="night" overline="Прати някого за този дефибрилатор" />
         </View>
       )}
     </Screen>
@@ -138,7 +144,7 @@ const styles = StyleSheet.create({
   circleWrap: { alignItems: 'center', paddingVertical: 40 },
   circle: { width: 260, height: 260, borderRadius: 130, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 6, borderColor: 'rgba(255,255,255,0.12)' },
   circleOn: { backgroundColor: colors.night2, borderColor: colors.red },
-  start: { ...(type.title as object), fontSize: 34, lineHeight: 38, color: '#fff', textAlign: 'center' },
+  start: { ...(type.title as object), fontSize: 30, lineHeight: 34, color: '#fff', textAlign: 'center' },
   count: { ...(type.number as object), fontSize: 84, lineHeight: 88, color: colors.nightText, letterSpacing: -2 },
   beats: { flexDirection: 'row', gap: 4, marginTop: 8 },
   beat: { width: 10, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)' },

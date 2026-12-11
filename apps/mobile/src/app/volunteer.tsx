@@ -67,7 +67,7 @@ function Intro() {
     <View style={{ gap: space.md }}>
       <T v="overline">Мрежа от обучени хора</T>
       <T v="display">Бъди първите четири минути.</T>
-      <T color={colors.ink2}>Когато наблизо някой получи сърдечен арест, ДефиКарта известява обучени доброволци: един започва масаж, друг носи най-близкия дефибрилатор. Винаги можеш да откажеш.</T>
+      <T color={colors.ink2}>Когато наблизо някой получи сърдечен арест, ДефиКарта известява обучени доброволци: един започва сърдечен масаж, друг носи най-близкия дефибрилатор. Винаги можеш да откажеш.</T>
     </View>
   );
 }
@@ -271,11 +271,11 @@ function Offer({ o, act, err }: { o: any; act: (fn: () => Promise<unknown>) => v
       <View style={{ gap: space.sm }}>
         {o.role === 'aed_runner' ? (
           <>
-            <Button size="xl" icon={Zap} title="Нося AED" subtitle="вземам дефибрилатора и идвам" onPress={() => accept()} />
-            <Button size="lg" kind="nightGhost" title="Тръгвам — само масаж" onPress={() => accept('cpr')} />
+            <Button size="xl" icon={Zap} title="Нося дефибрилатор" subtitle="вземам дефибрилатора и идвам" onPress={() => accept()} />
+            <Button size="lg" kind="nightGhost" title="Тръгвам — само сърдечен масаж" onPress={() => accept('cpr')} />
           </>
         ) : (
-          <Button size="xl" title="Тръгвам" subtitle="започвам масаж на място" onPress={() => accept()} />
+          <Button size="xl" title="Тръгвам" subtitle="започвам сърдечен масаж на място" onPress={() => accept()} />
         )}
         <Button size="lg" kind="nightGhost" title="Не мога" onPress={() => act(() => api('/api/rpc/respond_offer', { offerId: o.id, answer: 'decline' }))} />
         <ErrorText>{err}</ErrorText>
@@ -312,7 +312,7 @@ function Active({ active, pos, target, sim, setSim, act, err }: { active: any; p
           {active.incident.scene === 'unknown' && <Banner kind="caution">Безопасността не е потвърдена. Огледай се, преди да се приближиш.</Banner>}
           <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-end' }}>
             <View style={{ flex: 1, gap: 2 }}>
-              <T v="overline">{a.role === 'cpr' ? 'Масаж' : 'Носач на AED'} · {active.incident.called112 ? '112 е уведомен' : 'обади се на 112'}</T>
+              <T v="overline">{a.role === 'cpr' ? 'Сърдечен масаж' : 'Носач на дефибрилатор'} · {active.incident.called112 ? '112 е уведомен' : 'обади се на 112'}</T>
               <T v="title">{title}</T>
               {a.role === 'aed_runner' && active.aed && <T v="caption" numberOfLines={2}>{active.aed.name}{active.aed.locationHint ? ` · ${active.aed.locationHint}` : ''}</T>}
             </View>

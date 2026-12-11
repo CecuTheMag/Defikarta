@@ -19,7 +19,7 @@ const PAD = 16;
 
 /**
  * Home: the map is the product. One floating bar on top, one sheet below.
- * The sheet rests collapsed (nearest AED in one line + „Някой припадна“) so the map stays visible.
+ * The sheet rests collapsed (nearest AED in one line + „Човек в безсъзнание“) so the map stays visible.
  * Tap or drag it up for status, route and the volunteer/organisation entries; selecting a pin opens it
  * for that AED. Swipe down, ✕, a tap on the map or Back collapses it again. The SOS button is the
  * sheet's fixed bottom, so it never leaves the screen whatever the sheet does.
@@ -164,7 +164,7 @@ export default function Home() {
                 {!isSelected && (
                   <View style={styles.tiles}>
                     <Tile icon={Hand} title="Доброволец" sub="Помагай наблизо" onPress={() => router.push('/volunteer')} />
-                    <Tile icon={Building} title="Организации" sub="Поддръжка на AED" onPress={() => router.push(me?.user.roles.includes('aed_owner') ? '/org' : '/login')} />
+                    <Tile icon={Building} title="Организации" sub="Поддръжка на дефибрилатори" onPress={() => router.push(me?.user.roles.includes('aed_owner') ? '/org' : '/login')} />
                   </View>
                 )}
               </View>

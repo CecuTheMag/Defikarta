@@ -52,7 +52,7 @@ export function AedDetails({ aed, tone = 'calm' }: { aed: RankedAed; tone?: Tone
   return (
     <View style={{ gap: 10 }}>
       <Row>
-        <Pill status={aed.open} label={openLabel(aed.open)} />
+        <Pill status={aed.open} label={openLabel(aed.open, aed)} />
         {aed.maintenance === 'tracked' && <Pill status="ok" label="Поддръжката се следи" />}
         {aed.maintenance === 'overdue' && <Pill status="overdue" label="Поддръжката е просрочена" />}
         {aed.source === 'demo' && <Pill status="unknown" label="ДЕМО" />}

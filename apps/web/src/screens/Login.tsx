@@ -89,7 +89,7 @@ export function Login({ onDone }: { onDone: (roles: Role[]) => void }) {
         <button className="primary">Влез / регистрирай се</button>
       </form>
       {err && <p className="error">{err}</p>}
-      <p className="small">Публичният поток (112, масаж, най-близък AED) не изисква профил.</p>
+      <p className="small">Публичният поток (112, сърдечен масаж, най-близък дефибрилатор) не изисква профил.</p>
     </main>
   );
 }

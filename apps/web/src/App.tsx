@@ -37,12 +37,12 @@ export function App({ config }: { config: Config | null }) {
           )}
           <div className="sheet">
             <button className="sos" onClick={() => setView('call')}>
-              Някой припадна
-              <small>112 · масаж · най-близък AED</small>
+              Човек в безсъзнание
+              <small>112 · сърдечен масаж · дефибрилатор</small>
             </button>
             {nearest && <AedCard aed={nearest} from={coords} />}
             <p className="count-line">
-              {ranked.length} известни дефибрилатора в града. Знаеш ли за още? <a href="#/add">Добави AED</a>.
+              {ranked.length} известни дефибрилатора в града. Знаеш ли за още? <a href="#/add">Добави дефибрилатор</a>.
             </p>
           </div>
         </main>
@@ -52,14 +52,15 @@ export function App({ config }: { config: Config | null }) {
         <main className="page">
           <p className="step">Стъпка 1 от 2</p>
           <h1>Обади се на 112</h1>
-          <p className="lead">Кажи: „Човек е в безсъзнание и не диша нормално“ и адреса. Включи високоговорителя и не затваряй.</p>
+          <p className="lead">Първо провери: разтърси го за раменете и попитай силно „Добре ли сте?“. Не реагира? Набери 112 и включи високоговорителя.</p>
+          <p className="lead">Докато се свърже, гледай гърдите до 10 секунди: трябва да видиш поне 2 нормални вдишвания. После кажи на диспечера: „Човек е в безсъзнание и не диша нормално“, и адреса. Не затваряй.</p>
           <a className="call" href={`tel:${EMERGENCY_NUMBER}`}>
             📞 {EMERGENCY_NUMBER}
           </a>
           <button className="next" onClick={() => setView('cpr')}>
-            Обадих се → към масажа
+            Обадих се → към сърдечния масаж
           </button>
-          <p className="small">Ако друг човек вече звъни на 112, продължи направо към масажа.</p>
+          <p className="small">Ако друг човек вече звъни на 112, продължи направо към сърдечния масаж.</p>
         </main>
       )}
 
@@ -70,7 +71,7 @@ export function App({ config }: { config: Config | null }) {
           {config?.flags.public_alerts && <AlertPeople coords={coords} demoCenter={config.region.center ?? STARA_ZAGORA_CENTER} called112 /* step 2 is only reached through „Обадих се“ */ />}
           {nearest && (
             <section>
-              <h2 className="aed-title">Пратете някой за този дефибрилатор:</h2>
+              <h2 className="aed-title">Прати някого за този дефибрилатор:</h2>
               <AedCard aed={nearest} from={coords} />
             </section>
           )}

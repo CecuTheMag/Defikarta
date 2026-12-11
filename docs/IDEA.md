@@ -95,7 +95,7 @@ The Swedish evidence that volunteer dispatch works: Ringh et al., *NEJM* 2015 (b
 2. **Never promise access we can't back up.** Unknown opening hours show as „Часове неизвестни", never as open (already implemented).
 3. **Responders can always decline**, are never alerted outside their availability, and get a debrief.
 4. **Precise location only during an active, accepted incident**, deleted when it closes.
-5. **CPR content follows ERC 2021 hands-only CPR** and **must be reviewed by a certified instructor (БЧК / „3 минути") before any public release.**
+5. **CPR content follows ERC 2025 (hands-only for untrained bystanders)** and **must be reviewed by a certified instructor (БЧК / „3 минути") before any public release.**
 6. **Drills are always labelled „УЧЕНИЕ"** on every screen and notification.
 
 ## 6. How it wins
@@ -172,7 +172,7 @@ Today is **25 Oct 2026**. The map, the emergency flow and the CPR guide already 
 | Question / risk | Answer |
 |---|---|
 | "Is it safe to send people to emergencies?" | Street alerts go only to **18+ certified, verified** responders who opt in. Under-18s are limited to school drills. 112 always comes first. Responders can decline at any time |
-| "What if the CPR guide is wrong?" | ERC 2021 hands-only CPR, reviewed by a certified instructor (БЧК / „3 минути") before release |
+| "What if the CPR guide is wrong?" | ERC 2025 hands-only CPR, reviewed by a certified instructor (БЧК / „3 минути") before release |
 | "What if the AED data is outdated?" | `verified_at` on every device, re-verification prompts, owner contact, and OSM as the source of truth |
 | "Isn't tracking volunteers invasive?" | Idle: fixed zones or a ~1 km coarse cell, never live GPS. Precise location only during an accepted incident, then deleted. Every access is audited |
 | "How does an arrest get into the system without 112?" | Today: drills, the dispatcher console, and an optional bystander flow that **also** calls 112. Later: a published integration spec for 112/ЦСМП |

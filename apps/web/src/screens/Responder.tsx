@@ -124,15 +124,15 @@ function Console() {
   if (active) {
     const a = active.assignment;
     const stage = a.role === 'cpr' ? ['on_scene'] : ['aed_collected', 'aed_on_scene'];
-    const steps: Record<string, string> = { on_scene: 'На място съм', aed_collected: 'Взех AED-то', aed_on_scene: 'AED-то е на място' };
+    const steps: Record<string, string> = { on_scene: 'На място съм', aed_collected: 'Взех дефибрилатора', aed_on_scene: 'Дефибрилаторът е на място' };
     const nextStep = stage.find((s) => (s === 'on_scene' && a.status === 'en_route') || (s === 'aed_collected' && a.status === 'en_route') || (s === 'aed_on_scene' && a.status === 'aed_collected'));
     const dTarget = pos && target ? formatDistance(distanceM(pos, target)) : '';
     return (
       <main className="page">
         <p className="drill">УЧЕНИЕ</p>
-        <h1>{a.role === 'cpr' ? 'Към пациента — масаж' : a.status === 'en_route' ? 'Вземи AED-то' : 'Занеси AED-то'}</h1>
+        <h1>{a.role === 'cpr' ? 'Към пациента — сърдечен масаж' : a.status === 'en_route' ? 'Вземи дефибрилатора' : 'Занеси дефибрилатора'}</h1>
         {a.role === 'aed_runner' && active.aed && (
-          <p className="lead">AED: <strong>{active.aed.name}</strong>{active.aed.locationHint ? ` · ${active.aed.locationHint}` : ''}</p>
+          <p className="lead">Дефибрилатор: <strong>{active.aed.name}</strong>{active.aed.locationHint ? ` · ${active.aed.locationHint}` : ''}</p>
         )}
         {active.incident.scene === 'unsafe' && <p className="danger">⚠ Мястото е отбелязано като опасно. Не се приближавай — изчакай 112.</p>}
         {active.incident.scene === 'unknown' && <p className="caution">Безопасността не е потвърдена. Огледай се, преди да се приближиш.</p>}
@@ -147,7 +147,7 @@ function Console() {
         <label className="check"><input type="checkbox" checked={sim} onChange={(e) => setSim(e.target.checked)} /> Симулирай придвижване (демо, споделя позицията ми)</label>
         <button className="ghost" onClick={() => act(() => api('/api/rpc/report_event', { incidentId: active.incident.id, type: 'ems_on_scene' }))}>Линейката дойде</button>
         <button className="ghost" onClick={() => confirm('Опасно ли е мястото? Ще се оттеглиш и диспечерът ще спре известяването на други.') && act(() => api('/api/rpc/withdraw_unsafe', { assignmentId: a.id }))}>⚠ Опасно е — оттеглям се</button>
-        <p className="small">Състояние: {active.incident.state} · ролята ти: {a.role === 'cpr' ? 'масаж' : 'AED'} · {a.status}</p>
+        <p className="small">Състояние: {active.incident.state} · ролята ти: {a.role === 'cpr' ? 'сърдечен масаж' : 'дефибрилатор'} · {a.status}</p>
         {err && <p className="error">{err}</p>}
       </main>
     );
@@ -169,7 +169,7 @@ function Console() {
             <div className="row">
               {o.role === 'aed_runner' ? (
                 <>
-                  <button className="primary" onClick={() => act(() => api('/api/rpc/respond_offer', { offerId: o.id, answer: 'accept' }))}>Нося AED</button>
+                  <button className="primary" onClick={() => act(() => api('/api/rpc/respond_offer', { offerId: o.id, answer: 'accept' }))}>Нося дефибрилатор</button>
                   <button className="next" onClick={() => act(() => api('/api/rpc/respond_offer', { offerId: o.id, answer: 'accept', role: 'cpr' }))}>Тръгвам</button>
                 </>
               ) : (

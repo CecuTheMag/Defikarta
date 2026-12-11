@@ -11,7 +11,7 @@ export function AedCard({ aed, from }: { aed: RankedAed; from: LatLon | null }) 
           </span>
         )}
       </div>
-      <span className={`badge badge-${aed.open}`}>{openLabel(aed.open)}</span>
+      <span className={`badge badge-${aed.open}`}>{openLabel(aed.open, aed)}</span>
       {aed.source === 'demo' && <span className="badge badge-demo">ДЕМО данни</span>}
       {aed.maintenance === 'tracked' && <span className="badge badge-tracked">✓ поддръжката се следи</span>}
       {aed.maintenance === 'overdue' && <span className="badge badge-overdue">⚠ поддръжката е просрочена</span>}

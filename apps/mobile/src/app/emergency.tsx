@@ -21,9 +21,13 @@ export default function Emergency() {
       <T v="display" tone="night">Обади се на {EMERGENCY_NUMBER}</T>
 
       <View style={styles.script}>
-        <T v="overline" tone="night">Кажи на диспечера</T>
+        <T v="overline" tone="night">Първо провери</T>
+        <T v="body" tone="night" color={colors.nightText2}>Разтърси го за раменете и попитай силно „Добре ли сте?“. Не реагира? Набери 112 и включи високоговорителя.</T>
+        <T v="overline" tone="night">Докато се свърже</T>
+        <T v="body" tone="night" color={colors.nightText2}>Гледай гърдите до 10 секунди: трябва да видиш поне 2 нормални вдишвания.</T>
+        <T v="overline" tone="night">После кажи на диспечера</T>
         <Text style={styles.quote} maxFontSizeMultiplier={1.5}>„Човек е в безсъзнание и не диша нормално.“</Text>
-        <T v="body" tone="night" color={colors.nightText2}>Кажи адреса. Включи високоговорителя и не затваряй.</T>
+        <T v="body" tone="night" color={colors.nightText2}>Кажи адреса и не затваряй.</T>
       </View>
 
       <View style={styles.callWrap}>
@@ -35,8 +39,8 @@ export default function Emergency() {
         </Pulse>
       </View>
 
-      <Button kind="nightGhost" size="lg" icon={ArrowRight} title="Обадих се — към масажа" onPress={() => router.replace('/cpr')} />
-      <T v="caption" tone="night" center>Някой друг вече звъни? Продължи направо към масажа.</T>
+      <Button kind="nightGhost" size="lg" icon={ArrowRight} title="Обадих се — към сърдечния масаж" onPress={() => router.replace('/cpr')} />
+      <T v="caption" tone="night" center>Някой друг вече звъни? Продължи направо към сърдечния масаж.</T>
     </Screen>
   );
 }

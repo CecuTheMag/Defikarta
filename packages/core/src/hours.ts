@@ -21,6 +21,7 @@ export function openState(openingHours: string | undefined, at: Date = new Date(
   }
 }
 
-export function openLabel(state: OpenState): string {
+export function openLabel(state: OpenState, aed?: { schoolHours?: boolean }): string {
+  if (state === 'unknown' && aed?.schoolHours) return 'Достъпен само в учебно време';
   return { open: 'Отворено сега', closed: 'Затворено сега', unknown: 'Часове неизвестни' }[state];
 }
