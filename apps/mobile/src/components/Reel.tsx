@@ -3,6 +3,7 @@ import { useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
+import { say } from '@/lib/speak';
 import {
   ArrowDown,
   Ban,
@@ -70,8 +71,6 @@ const LEAD_MS = 700;
 const STAT_MS = 1100;
 const POINT_MS = 1100;
 const BRIGHT_GREEN = '#3DDC97';
-
-const say = (text: string) => Speech.speak(text, { language: 'bg-BG', rate: 0.95 });
 
 /** How long the timed part of a reel runs; 0 for reels that wait for the viewer. */
 function durationOf(r: LearnReel) {

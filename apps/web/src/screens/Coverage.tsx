@@ -42,10 +42,10 @@ export function Coverage() {
         </div>
         {cov && (
           <p>
-            <strong>{Math.round(cov.within5 * 100)}%</strong> от площта на града е на ≤ 5 мин пеша от достъпен AED ({cov.aedCount} устройства в картата, част от тях ДЕМО).
+            <strong>{Math.round(cov.within5 * 100)}%</strong> от площта на града е на ≤ 5 мин пеша от достъпен дефибрилатор ({cov.aedCount} устройства в картата, част от тях ДЕМО).
           </p>
         )}
-        {cov && !cov.placementsAvailable && <p className="small">„Следващите 5 AED“ изискват обекти от OpenStreetMap (училища, аптеки…); в момента Overpass е недостъпен.</p>}
+        {cov && !cov.placementsAvailable && <p className="small">„Следващите 5 дефибрилатора“ изискват обекти от OpenStreetMap (училища, аптеки…); в момента Overpass е недостъпен.</p>}
         <p className="legend">
           <i style={{ background: '#1e7b34' }} />&lt;3 <i style={{ background: '#8fbf3a' }} />3–5 <i style={{ background: '#e0a800' }} />5–8 <i style={{ background: '#c8102e' }} />&gt;8 <i style={{ background: '#7a1020' }} />няма
         </p>
@@ -64,7 +64,7 @@ export function Coverage() {
         {cov?.placements.map((p, i) => (
           <Marker key={i} position={[p.lat, p.lon]} icon={pinIcon(String(i + 1), '#1A73E8', 28)}>
             <Popup>
-              <strong>Следващ AED №{i + 1}</strong>
+              <strong>Следващ дефибрилатор №{i + 1}</strong>
               <div>{p.name}</div>
               <div>покрива още ~{p.gainCells} клетки ({Math.round((p.gainCells * (cov?.stepM ?? 0) ** 2) / 10000)} дка)</div>
             </Popup>

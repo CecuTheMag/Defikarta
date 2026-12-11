@@ -201,6 +201,7 @@ function Verify() {
         <section key={s.id} className="card">
           <strong>{s.payload.name}</strong>
           <div className="small">{s.payload.locationHint} · часове: {s.payload.openingHours || 'неизвестни'} · {s.payload.lat.toFixed(5)}, {s.payload.lon.toFixed(5)}</div>
+          {s.contact && <div className="small">Контакт за проверка: {s.contact.name} · {s.contact.reach}</div>}
           <div className="row">
             <button className="primary" onClick={() => act(() => api('/api/rpc/review_submission', { id: s.id, decision: 'approve' }))}>Одобри</button>
             <button className="ghost" onClick={() => act(() => api('/api/rpc/review_submission', { id: s.id, decision: 'reject', note: 'не се потвърждава' }))}>Откажи</button>

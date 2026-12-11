@@ -5,7 +5,7 @@ import { PickMap } from './PickMap';
 
 export function AddAed() {
   const [pos, setPos] = useState<LatLon | null>(null);
-  const [f, setF] = useState({ name: '', locationHint: '', openingHours: '', access: 'yes', indoor: true });
+  const [f, setF] = useState({ name: '', locationHint: '', openingHours: '', access: 'yes', indoor: true, contactName: '', contactReach: '' });
   const [done, setDone] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -30,7 +30,7 @@ export function AddAed() {
       <main className="page">
         <h1>Благодаря!</h1>
         <p className="lead">„{done}“ чака проверка от верификатор. Преди да се покаже публично, се сверява със снимка/обаждане, а после се добавя ръчно в OpenStreetMap.</p>
-        <button className="next" onClick={() => { setDone(null); setPos(null); setF({ ...f, name: '', locationHint: '', openingHours: '' }); }}>
+        <button className="next" onClick={() => { setDone(null); setPos(null); setF({ ...f, name: '', locationHint: '', openingHours: '', contactName: '', contactReach: '' }); }}>
           Добави още едно
         </button>
       </main>
@@ -66,6 +66,15 @@ export function AddAed() {
             <option value="customers">Само за клиенти/посетители</option>
             <option value="private">Частен</option>
           </select>
+        </label>
+        <label>
+          Лице за контакт (име)
+          <input value={f.contactName} onChange={(e) => setF({ ...f, contactName: e.target.value })} placeholder="кой може да потвърди, че уредът е там" required />
+        </label>
+        <label>
+          Телефон или имейл на лицето
+          <input value={f.contactReach} onChange={(e) => setF({ ...f, contactReach: e.target.value })} placeholder="0888 123 456 или име@пример.bg" required />
+          <small>Само верификаторът го вижда. Няма да се показва на картата.</small>
         </label>
         <label className="check">
           <input type="checkbox" checked={f.indoor} onChange={(e) => setF({ ...f, indoor: e.target.checked })} /> Вътре в сграда

@@ -99,6 +99,8 @@ export interface Submission {
   submittedAt: string;
   by: string;
   payload: { name: string; lat: number; lon: number; locationHint?: string; openingHours?: string; access?: string; indoor?: boolean };
+  /** Who can confirm the device exists (the verifier calls them). Never copied to the public record. */
+  contact?: { name: string; reach: string };
   status: 'pending' | 'approved' | 'rejected' | 'duplicate';
   reviewNote?: string;
   aedId?: string;

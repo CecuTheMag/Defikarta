@@ -5,6 +5,10 @@ function say(text: string) {
   if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'bg-BG';
+  u.rate = 0.95;
+  // The foundation „Първите три минути“ found the default voice robotic: prefer a natural-sounding Bulgarian one if the browser has it.
+  const voices = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('bg'));
+  u.voice = voices.find((v) => /natural|online|premium|enhanced/i.test(v.name)) ?? voices[0] ?? null;
   speechSynthesis.speak(u);
 }
 

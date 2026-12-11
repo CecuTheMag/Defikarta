@@ -172,7 +172,7 @@ These need a phone call or a visit before they can go on the map.
 ### Adding a device
 
 1. Found one in a public source? Add it to `seed.ts` with the building's coordinates and a `note` naming the source and date, then add a row here.
-2. Checked it in person? Add it to OpenStreetMap (`emergency=defibrillator`, `defibrillator:location`, `opening_hours`, `access`, `indoor`) and remove the seed entry. The app merges records within 40 m, so nothing shows twice in between.
+2. Checked it in person? Add it to OpenStreetMap (**except** the three points that come from the firstaid.bg map of „Първите три минути“: its owners gave that data for that map, so we show those points with the source credited and never copy them to OpenStreetMap without the foundation's and the owners' consent) (`emergency=defibrillator`, `defibrillator:location`, `opening_hours`, `access`, `indoor`) and remove the seed entry. The app merges records within 40 m, so nothing shows twice in between.
 
 Missing or unparseable `opening_hours` show as „Часове неизвестни“, never as open. For devices in schools (`schoolHours: true` in `seed.ts`) the label is „Достъпен само в учебно време“: the schools that answered say the building is closed after hours and the device cannot be taken.
 

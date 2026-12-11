@@ -173,7 +173,7 @@ function ListingForm({ eq, labels, done }: { eq: any; labels: Record<string, str
   };
   return (
     <div className="form">
-      <p className="small left">Проект на наредба на МЗ (април 2026): АВД на обществено място трябва да е видим, леснодостъпен, обозначен, с указателни знаци и инструкции на български, и поддържан по изискванията на производителя.</p>
+      <p className="small left">Проект на наредба на МЗ (април 2026): дефибрилатор на обществено място трябва да е видим, леснодостъпен, обозначен, с указателни знаци и инструкции на български, и поддържан по изискванията на производителя.</p>
       {(['signage', 'directionSigns', 'instructionsBg', 'accessible'] as const).map((k) => (
         <label key={k} className="check"><input type="checkbox" checked={!!c[k]} onChange={(e) => setC({ ...c, [k]: e.target.checked })} /> {labels[k]}</label>
       ))}
@@ -216,7 +216,7 @@ function AddForm({ sites, done }: { sites: any[]; done: () => void }) {
       {f.kind === 'extinguisher' && [date('lastService', 'Последно обслужване'), date('lastHydro', 'Последно изпитване под налягане')]}
       {f.kind === 'first_aid_kit' && date('contentsExpire', 'Най-ранен срок на годност в аптечката')}
       {date('lastInspection', 'Последен оглед')}
-      <p className="small left">Интервалите са по подразбиране (оглед на AED — 30 дни, сервиз — 12 месеца, изпитване на пожарогасител — 5 години). Сверете ги с инструкцията на производителя.</p>
+      <p className="small left">Интервалите са по подразбиране (оглед на дефибрилатор — 30 дни, сервиз — 12 месеца, изпитване на пожарогасител — 5 години). Сверете ги с инструкцията на производителя.</p>
       {err && <p className="error">{err}</p>}
       <div className="row">
         <button className="primary">Добави</button>

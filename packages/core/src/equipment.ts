@@ -49,7 +49,7 @@ export const CHECK_LABEL: Record<CheckKey, string> = {
   contents: 'Съдържание',
 };
 
-export const KIND_LABEL: Record<EquipmentKind, string> = { aed: 'Дефибрилатор (AED)', extinguisher: 'Пожарогасител', first_aid_kit: 'Аптечка' };
+export const KIND_LABEL: Record<EquipmentKind, string> = { aed: 'Дефибрилатор', extinguisher: 'Пожарогасител', first_aid_kit: 'Аптечка' };
 
 /** Which checks apply to each kind. Expiry checks use the printed date; the rest add the policy interval to the last date. */
 const CHECKS: Record<EquipmentKind, CheckKey[]> = {
@@ -143,7 +143,7 @@ export interface PublicPlaceChecklist {
 }
 
 export const CHECKLIST_LABEL: Record<keyof PublicPlaceChecklist | 'maintenance', string> = {
-  signage: 'Обозначено място (знак AED)',
+  signage: 'Обозначено място (знак за дефибрилатор)',
   directionSigns: 'Указателни знаци до него',
   instructionsBg: 'Инструкции на български (глас, текст или картинки)',
   accessible: 'Видимо, леснодостъпно, с известни часове',

@@ -205,6 +205,9 @@ route('POST', '/api/rpc/submit_aed', ({ req, body }) => {
   const p = pos(body);
   const name = text(body.name, 120);
   if (!name) throw new HttpError(400, 'Добави име на мястото.');
+  const contactName = text(body.contactName, 80);
+  const contactReach = text(body.contactReach, 120);
+  if (!contactName || !contactReach) throw new HttpError(400, 'Добави лице за контакт и телефон или имейл, за да може верификаторът да потвърди уреда.');
   const by = u?.id ?? 'anon';
   const recent = store.submissions.filter((s) => s.by === by && Date.now() - Date.parse(s.submittedAt) < 3_600_000).length;
   if (recent >= 5) throw new HttpError(429, 'Най-много 5 предложения на час.');
@@ -213,6 +216,7 @@ route('POST', '/api/rpc/submit_aed', ({ req, body }) => {
     submittedAt: new Date().toISOString(),
     status: 'pending',
     by,
+    contact: { name: contactName, reach: contactReach },
     payload: { name, ...p, locationHint: text(body.locationHint), openingHours: text(body.openingHours, 120), access: text(body.access, 30), indoor: typeof body.indoor === 'boolean' ? body.indoor : undefined },
   };
   store.submissions.push(sub);

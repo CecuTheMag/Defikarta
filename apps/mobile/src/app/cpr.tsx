@@ -13,11 +13,10 @@ import { Pulse } from '@/components/Pulse';
 import { Steps } from '@/components/Steps';
 import { Chip, Screen, T } from '@/components/ui';
 import { useAedState } from '@/lib/AedContext';
+import { say } from '@/lib/speak';
 import { useMetronome } from '@/lib/useMetronome';
 import { useSession } from '@/lib/session';
 import { colors, radius, type } from '@/theme';
-
-const say = (text: string) => Speech.speak(text, { language: 'bg-BG', rate: 1.0 });
 
 /** Step 2: hands-only CPR with a 110/min metronome, voice and haptics. Urgent mood, the circle is the whole screen. */
 export default function Cpr() {
