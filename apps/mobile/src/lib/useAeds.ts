@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fetchOsmAeds, mergeAeds, SEED_AEDS, type Aed } from '@defikarta/core';
-import { useEffect, useMemo, useState } from 'react';
+import { applyReports, fetchOsmAeds, mergeAeds, SEED_AEDS, type Aed, type PublicReport } from '@defikarta/core';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 
 const CACHE_KEY = 'aeds:v2';
@@ -8,6 +8,8 @@ const CACHE_KEY = 'aeds:v2';
 interface Cached {
   osm: Aed[];
   local: Aed[];
+  /** Open fault reports (absent in caches from older versions). */
+  reports?: PublicReport[];
   at: string | null;
 }
 
@@ -38,12 +40,12 @@ export function useAeds() {
       } catch {
         // Corrupt cache: ignore, seed is already shown.
       }
-      const [osm, local] = await Promise.allSettled([fetchOsmAeds(), api<{ aeds: Aed[] }>('/api/aeds')]);
+      const [osm, local] = await Promise.allSettled([fetchOsmAeds(), api<{ aeds: Aed[]; reports?: PublicReport[] }>('/api/aeds')]);
       // Only take what is really a list: a proxy or a wrong server address can answer 200 with something else.
       const osmOk = osm.status === 'fulfilled' && Array.isArray(osm.value);
       const localOk = local.status === 'fulfilled' && Array.isArray(local.value?.aeds);
       if (osmOk) update({ osm: osm.value });
-      if (localOk) update({ local: local.value.aeds });
+      if (localOk) update({ local: local.value.aeds, reports: Array.isArray(local.value.reports) ? local.value.reports : [] });
       if (!cancelled) setOffline(!osmOk && !localOk);
     })();
     return () => {
@@ -51,6 +53,9 @@ export function useAeds() {
     };
   }, []);
 
-  const aeds = useMemo(() => mergeAeds(data.osm, data.local.length ? data.local : SEED_AEDS), [data]);
-  return { aeds, updatedAt: data.at, offline };
+  /** After sending a report the warning shows straight away, without another download. */
+  const addReport = useCallback((r: PublicReport) => setData((d) => ({ ...d, reports: [...(d.reports ?? []).filter((x) => x.aedId !== r.aedId), r] })), []);
+
+  const aeds = useMemo(() => applyReports(mergeAeds(data.osm, data.local.length ? data.local : SEED_AEDS), data.reports), [data]);
+  return { aeds, addReport, updatedAt: data.at, offline };
 }

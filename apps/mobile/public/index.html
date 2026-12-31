@@ -23,7 +23,9 @@
         if (innerWidth >= 900 && !touchDevice && !installed && !embedded && !optOut) {
           window.__DEFIKARTA_SHELL__ = true;
           document.documentElement.setAttribute('data-shell', '1');
-          location.replace('/site/index.html' + location.hash);
+          /* a sticker link (/?aed=...) opened on a desktop selects the same device on the website's map */
+          var aed = new URLSearchParams(location.search).get('aed');
+          location.replace('/site/index.html' + (aed ? '#aed=' + encodeURIComponent(aed) : location.hash));
         }
       })();
     </script>

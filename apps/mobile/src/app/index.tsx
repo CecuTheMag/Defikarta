@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Building, ChevronUp, Hand, LocateFixed, UserRound, X } from 'lucide-react-native';
 import { BlurTargetView } from 'expo-blur';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -96,6 +96,16 @@ export default function Home() {
     framed.current = true;
     setFocus({ lat: coords.lat, lon: coords.lon, also: { lat: nearest.lat, lon: nearest.lon } });
   }, [nearest, coords]);
+
+  // A QR sticker opens the app on its own device: /?aed=<id> (core/report.ts aedLink). Once, when that device is loaded.
+  const { aed: linked } = useLocalSearchParams<{ aed?: string }>();
+  const linkDone = useRef<string | null>(null);
+  useEffect(() => {
+    if (!linked || linkDone.current === linked || !ranked.some((a) => a.id === linked)) return;
+    linkDone.current = linked;
+    framed.current = true; // the first location fix must not move the map away from it
+    select(linked);
+  }, [linked, ranked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const measure = (k: keyof typeof size) => (h: number) => setSize((s) => (Math.abs(s[k] - h) < 1 ? s : { ...s, [k]: h }));
 

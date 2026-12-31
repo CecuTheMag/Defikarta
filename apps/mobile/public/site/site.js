@@ -219,6 +219,7 @@
   function renderDetail(a) {
     var st = statusOf(a), acc = accessLabel(a);
     var tags = '<span class="tag-g ' + (st.c === 'ok' ? 'ok' : 'warn') + '">' + esc(st.t) + '</span>';
+    if (a.reported) tags += '<span class="tag-g warn">Непотвърден: има сигнал за проблем</span>';
     if (acc) tags += '<span class="tag-g' + (isFree(a) ? ' ok' : '') + '">' + esc(acc) + '</span>';
     if (a.indoor === true) tags += '<span class="tag-g">Вътре в сграда</span>';
     if (a.indoor === false) tags += '<span class="tag-g">Отвън</span>';
@@ -473,6 +474,11 @@
       $('#cov-big').textContent = t.big; $('#cov-text').textContent = t.text;
       var id = hashId();
       if (id) select(id, { fly: true, focus: false });
+      // Open fault reports, when the server answers. The map works without them.
+      fetch('/api/aeds').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {
+        (d.reports || []).forEach(function (r) { state.all.forEach(function (a) { if (a.id === r.aedId) a.reported = r.kind; }); });
+        if (state.selected) select(state.selected, { fly: false, focus: false });
+      }).catch(function () { /* offline */ });
       fetchOsm().then(mergeOsm).catch(function () { /* the confirmed list stays; OSM is a bonus */ });
     })
     .catch(function () {

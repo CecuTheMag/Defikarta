@@ -174,6 +174,7 @@ export class Service {
     const aeds: DispatchAed[] = [];
     for (const a of this.s.aeds) {
       if (a.status === 'retired') continue;
+      if (this.s.reports.some((r) => r.aedId === a.id && r.status === 'open')) continue; // doubtful until a person has checked it
       const open = openState(a.openingHours);
       if (open === 'closed') continue;
       const eq = a.equipmentId ? this.s.equipment.find((x) => x.id === a.equipmentId) : undefined;

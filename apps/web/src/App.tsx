@@ -40,7 +40,7 @@ export function App({ config }: { config: Config | null }) {
               Човек в безсъзнание
               <small>112 · сърдечен масаж · дефибрилатор</small>
             </button>
-            {nearest && <AedCard aed={nearest} from={coords} />}
+            {nearest && <AedCard aed={nearest} from={coords} canReport />}
             <p className="count-line">
               {ranked.length} известни дефибрилатора в града. Знаеш ли за още? <a href="#/add">Добави дефибрилатор</a>.
             </p>

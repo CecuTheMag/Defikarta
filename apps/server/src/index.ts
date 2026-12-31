@@ -8,11 +8,15 @@ import {
   equipmentChecks,
   gradeQuiz,
   isoDate,
+  isReportKind,
   issuerRecognized,
   KIND_LABEL,
   openState,
   publicPlaceGaps,
   recommendPlacements,
+  reportEscalated,
+  REPORT_ESCALATE_HOURS,
+  REPORT_LABEL,
   RETAIN_PRECISE_DAYS,
   STARA_ZAGORA_CENTER,
   TERMS_VERSION,
@@ -22,8 +26,9 @@ import {
   type CoverageScenario,
   type EquipmentKind,
   type LatLon,
+  type PublicReport,
 } from '@defikarta/core';
-import { REGION, Store, type Equipment, type Role, type Submission, type User } from './db';
+import { REGION, Store, type AedReport, type Equipment, type Role, type Submission, type User } from './db';
 import { HttpError, Service, SIM_SPEED } from './service';
 
 const PORT = Number(process.env.PORT ?? 8791);
@@ -177,6 +182,7 @@ route('GET', '/api/me/data', ({ req }) => {
     offers: store.offers.filter((o) => o.responderId === u.id).map(({ botAt, botAccepts, ...o }) => o),
     assignments: store.assignments.filter((a) => a.responderId === u.id),
     preciseTracks: store.assignments.filter((a) => a.responderId === u.id && store.tracks.has(a.id)).map((a) => ({ assignmentId: a.id, points: store.tracks.get(a.id)!.length })),
+    reports: store.reports.filter((r) => r.by === u.id),
     audit: store.audit.filter((a) => a.actor === u.id),
     retention: { preciseIncidentLocationDays: RETAIN_PRECISE_DAYS, tracks: 'изтриват се при затваряне на случая' },
   };
@@ -192,12 +198,80 @@ route('POST', '/api/rpc/delete_me', ({ req }) => {
   for (const o of store.offers) if (o.responderId === u.id) o.responderId = 'deleted';
   for (const a of store.assignments) if (a.responderId === u.id) a.responderId = 'deleted';
   for (const a of store.audit) if (a.actor === u.id) a.actor = 'deleted';
+  for (const r of store.reports) if (r.by === u.id) r.by = 'deleted';
   svc.audit('deleted', 'delete_me');
   svc.changed();
   return { ok: true };
 });
 
-route('GET', '/api/aeds', () => ({ aeds: store.aeds.filter((a) => a.status !== 'retired').map(publicAed) }));
+/** One entry per device with an open report: the kind and time, never the comment or the reporter. */
+function publicReports(): PublicReport[] {
+  const seen = new Map<string, PublicReport>();
+  for (const r of store.reports) if (r.status === 'open' && !seen.has(r.aedId)) seen.set(r.aedId, { aedId: r.aedId, kind: r.kind, at: r.at });
+  return [...seen.values()];
+}
+
+route('GET', '/api/aeds', () => ({ aeds: store.aeds.filter((a) => a.status !== 'retired').map(publicAed), reports: publicReports() }));
+
+// --- fault reports („Сигнализирай проблем“, docs/QUESTIONS.md §3)
+const REPORTS_PER_HOUR = 5;
+/** Device ids can be faked, so there is also a ceiling for everybody together. */
+const REPORTS_PER_HOUR_ALL = 100;
+
+route('POST', '/api/rpc/report_aed', ({ req, body }) => {
+  const u = userOf(req);
+  const aedId = text(body.aedId, 80);
+  if (!isReportKind(body.kind)) throw new HttpError(400, 'Избери какъв е проблемът.');
+  const known = store.aeds.find((a) => a.id === aedId && a.status !== 'retired');
+  // OSM records reach the apps directly, so the server does not know them: accept a well-formed id and the shown name.
+  if (!aedId || (!known && !/^osm:(node|way|relation)\/\d+$/.test(aedId))) throw new HttpError(404, 'Няма такъв дефибрилатор.');
+  const by = u?.id ?? `device:${text(body.deviceId, 60) ?? 'anon'}`;
+  const same = store.reports.find((r) => r.status === 'open' && r.aedId === aedId && r.kind === body.kind && r.by === by);
+  if (same) return { id: same.id, status: same.status }; // a double tap or a retry
+  const recent = store.reports.filter((r) => Date.now() - Date.parse(r.at) < 3_600_000);
+  if (recent.length >= REPORTS_PER_HOUR_ALL || recent.filter((r) => r.by === by).length >= REPORTS_PER_HOUR) throw new HttpError(429, 'Твърде много сигнали. Опитай пак по-късно.');
+  const rep: AedReport = { id: store.id('rep'), aedId, aedName: known?.name ?? text(body.name, 120) ?? aedId, kind: body.kind, note: text(body.note, 300), by, at: new Date().toISOString(), status: 'open' };
+  store.reports.push(rep);
+  // A device kept in the registry has an owner: tell them straight away.
+  const eq = known?.equipmentId ? store.equipment.find((e) => e.id === known.equipmentId) : undefined;
+  for (const uid of (eq && store.orgs.find((o) => o.id === eq.orgId)?.ownerIds) ?? []) {
+    const to = store.users.get(uid)?.email;
+    if (to) store.outbox.push({ id: store.id('mail'), at: Date.now(), to, key: `report:${rep.id}`, equipmentId: eq!.id, subject: `Сигнал за проблем: ${REPORT_LABEL[rep.kind]} (${rep.aedName})`, body: `Проверете уреда до ${REPORT_ESCALATE_HOURS} часа. Дотогава той не се предлага на доброволци.` });
+  }
+  svc.audit(by, `report_aed:${rep.kind}`, aedId);
+  svc.changed();
+  return { id: rep.id, status: rep.status };
+});
+
+route('GET', '/api/reports', ({ req }) => {
+  need(req, 'verifier');
+  return { reports: store.reports.map((r) => ({ ...r, escalated: r.status === 'open' && reportEscalated(r.at) })).reverse() };
+});
+
+/** Closes every open report about the device: the check answers all of them. */
+route('POST', '/api/rpc/resolve_report', ({ req, body }) => {
+  const u = need(req, 'verifier', 'aed_owner');
+  const rep = store.reports.find((r) => r.id === body.id);
+  if (!rep) throw new HttpError(404, 'Няма такъв сигнал.');
+  const aed = store.aeds.find((a) => a.id === rep.aedId);
+  const verifier = u.roles.includes('verifier') || u.roles.includes('admin');
+  if (!verifier) {
+    const eq = aed?.equipmentId ? store.equipment.find((e) => e.id === aed.equipmentId) : undefined;
+    if (!eq || !store.orgs.find((o) => o.id === eq.orgId)?.ownerIds.includes(u.id)) throw new HttpError(403, 'Това не е твой уред.');
+  }
+  if (rep.status !== 'open') throw new HttpError(409, 'Вече е прегледан.');
+  const outcome = body.outcome === 'ok' || body.outcome === 'retired' ? body.outcome : null;
+  if (!outcome) throw new HttpError(400, 'Избери резултат от проверката.');
+  if (outcome === 'retired') {
+    if (!verifier) throw new HttpError(403, 'Само верификатор сваля уред от картата.');
+    if (!aed) throw new HttpError(409, 'Този уред е в OpenStreetMap: премахни го там, после отбележи сигнала като проверен.');
+    aed.status = 'retired';
+  }
+  for (const r of store.reports) if (r.aedId === rep.aedId && r.status === 'open') Object.assign(r, { status: 'resolved', outcome, resolvedBy: u.id, resolvedAt: new Date().toISOString() });
+  svc.audit(u.id, `resolve_report:${outcome}`, rep.aedId);
+  svc.changed();
+  return { report: rep };
+});
 
 // --- registry
 route('POST', '/api/rpc/submit_aed', ({ req, body }) => {
@@ -517,7 +591,8 @@ function orgOf(u: User) {
 
 function equipmentView(eq: Equipment) {
   const checks = equipmentChecks(eq.kind, eq.dates);
-  return { ...eq, checks, status: worstStatus(checks), gaps: eq.kind === 'aed' ? publicPlaceGaps(eq.publicPlace, eq.dates) : [] };
+  const reports = eq.listedAedId ? store.reports.filter((r) => r.aedId === eq.listedAedId && r.status === 'open').map(({ id, kind, at }) => ({ id, kind, at })) : [];
+  return { ...eq, reports, checks, status: worstStatus(checks), gaps: eq.kind === 'aed' ? publicPlaceGaps(eq.publicPlace, eq.dates) : [] };
 }
 
 function ownEquipment(u: User, id: unknown): Equipment {

@@ -1,4 +1,4 @@
-import { addDays, DEFAULT_DISPATCH, isoDate, SEED_AEDS, STARA_ZAGORA_CENTER, TERMS_VERSION, type Aed, type AssignmentRole, type AssignmentStatus, type CheckKey, type EquipmentDates, type EquipmentKind, type IncidentState, type LatLon, type PublicPlaceChecklist, type QuietHours, type SceneSafety } from '@defikarta/core';
+import { addDays, DEFAULT_DISPATCH, isoDate, SEED_AEDS, STARA_ZAGORA_CENTER, TERMS_VERSION, type Aed, type AssignmentRole, type AssignmentStatus, type CheckKey, type EquipmentDates, type EquipmentKind, type IncidentState, type LatLon, type PublicPlaceChecklist, type QuietHours, type ReportKind, type SceneSafety } from '@defikarta/core';
 
 /**
  * In-memory store shaped like the BLUEPRINT §4 tables. Phase 1 swaps this for Postgres/Supabase
@@ -104,6 +104,23 @@ export interface Submission {
   status: 'pending' | 'approved' | 'rejected' | 'duplicate';
   reviewNote?: string;
   aedId?: string;
+}
+
+/** „Сигнализирай проблем“: somebody says a device is missing, locked, beeping, used… */
+export interface AedReport {
+  id: string;
+  aedId: string;
+  aedName: string;
+  kind: ReportKind;
+  /** Free text and reporter: verifier only, never public. */
+  note?: string;
+  by: string;
+  at: string;
+  status: 'open' | 'resolved';
+  /** ok = checked, works; retired = gone, taken off the map. */
+  outcome?: 'ok' | 'retired';
+  resolvedBy?: string;
+  resolvedAt?: string;
 }
 
 export interface IncidentEventRow {
@@ -335,6 +352,7 @@ export class Store {
   responders = new Map<string, Responder>();
   aeds: ServerAed[] = [];
   submissions: Submission[] = [];
+  reports: AedReport[] = [];
   incidents = new Map<string, Incident>();
   offers: Offer[] = [];
   assignments: Assignment[] = [];
@@ -367,6 +385,7 @@ export class Store {
     this.assignments = [];
     this.tracks.clear();
     this.submissions = [];
+    this.reports = [];
     this.audit = [];
     this.rate.clear();
     this.flags = {

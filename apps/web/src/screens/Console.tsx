@@ -1,4 +1,4 @@
-import type { LatLon } from '@defikarta/core';
+import { REPORT_LABEL, type LatLon, type ReportKind } from '@defikarta/core';
 import { useState } from 'react';
 import { CircleMarker, Marker, Polyline, Popup } from 'react-leaflet';
 import { api, fmtDur, useLive, type Me } from '../api';
@@ -185,16 +185,41 @@ function Live() {
 function Verify() {
   const subs = useLive(() => api<{ submissions: any[] }>('/api/submissions'), 3000);
   const certs = useLive(() => api<{ certificates: any[] }>('/api/certificates'), 3000);
+  const reports = useLive(() => api<{ reports: any[] }>('/api/reports'), 3000);
+  const [err, setErr] = useState<string | null>(null);
   const act = async (fn: () => Promise<unknown>) => {
-    await fn();
+    setErr(null);
+    try {
+      await fn();
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+    reports.reload();
     subs.reload();
     certs.reload();
   };
   const pending = subs.data?.submissions.filter((s) => s.status === 'pending') ?? [];
   const done = subs.data?.submissions.filter((s) => s.status !== 'pending') ?? [];
+  const open = reports.data?.reports.filter((r) => r.status === 'open') ?? [];
   return (
     <main className="page wide">
       <h1>Проверка</h1>
+      {err && <p className="caution" role="alert">{err}</p>}
+      <h2>Сигнали за проблем ({open.length})</h2>
+      {open.length === 0 && <p className="small">Няма отворени сигнали.</p>}
+      {open.map((r) => (
+        <section key={r.id} className="card">
+          <strong>{r.aedName}</strong>
+          <div>{REPORT_LABEL[r.kind as ReportKind]}{r.note ? ` · „${r.note}“` : ''}</div>
+          <div className="small">{new Date(r.at).toLocaleString('bg-BG')}</div>
+          {r.escalated && <p className="caution">Над 72 часа без проверка. Обади се на собственика.</p>}
+          <div className="row">
+            <button className="primary" onClick={() => act(() => api('/api/rpc/resolve_report', { id: r.id, outcome: 'ok' }))}>Проверен, наред е</button>
+            <button className="ghost" onClick={() => { if (confirm(`Да свалим ли „${r.aedName}“ от картата?`)) act(() => api('/api/rpc/resolve_report', { id: r.id, outcome: 'retired' })); }}>Няма го, свали от картата</button>
+          </div>
+          <p className="small">Докато сигналът е отворен, уредът не се предлага на доброволци.</p>
+        </section>
+      ))}
       <h2>Предложени дефибрилатори ({pending.length})</h2>
       {pending.length === 0 && <p className="small">Няма чакащи. Добави от „Добави дефибрилатор“ в менюто.</p>}
       {pending.map((s) => (
