@@ -12,3 +12,4 @@ export * from './dispatch';
 export * from './coverage';
 export * from './equipment';
 export * from './safety';
+export * from './report';

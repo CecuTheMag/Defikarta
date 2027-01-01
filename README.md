@@ -10,6 +10,7 @@ Find the nearest AED, call 112 and get guided through hands-only CPR.
 - [docs/revenue-model.xlsx](docs/revenue-model.xlsx): revenue model for institutional income, Bulgaria 2027–2034, four scenarios (Low, Realistic, Optimistic, Blue sky) with live formulas; every price, penetration and cost is an input to test
 - [docs/MEMORANDUM.md](docs/MEMORANDUM.md) and [docs/PILOT-OFFER.md](docs/PILOT-OFFER.md): drafts (Bulgarian) of the three-way memorandum with the municipality, „Първите три минути“ and БЧК, and the paid 12-month pilot offer to the municipality; placeholders in [brackets], not yet reviewed by a lawyer
 - [docs/final/DefiKarta-Obshtina-Stara-Zagora-FINAL.pdf](docs/final/DefiKarta-Obshtina-Stara-Zagora-FINAL.pdf): **final** two-page handout for Община Стара Загора (Bulgarian): what ДефиКарта is and what already works, and why the municipality gains from the partnership
+- [docs/final/PRESENTATION.md](docs/final/PRESENTATION.md): **the Идейник final, 16 Jan 2027**: slides, script for three speakers, demo steps, jury Q&A and checklist (Bulgarian)
 - [docs/BLUEPRINT.md](docs/BLUEPRINT.md): how the whole system works: architecture (Phase 1 Supabase → Phase 2 distributed services), data model, incident state machine, dispatch algorithm, privacy, API, security, testing, build order
 
 ## Structure
@@ -36,7 +37,7 @@ npm install          # once, from the repo root
 npm run dev          # website (http://127.0.0.1:5180) + drill backend (:8791) together
 npm run web          # website only: the public flow still works without the backend
 npm run mobile       # Expo dev server: scan the QR with Expo Go, or press i / a
-npm test             # core unit tests
+npm test             # core unit tests + server end-to-end tests
 ```
 
 Store builds go through EAS (no Mac needed for the iOS build):
@@ -67,6 +68,8 @@ npx tsx scripts/bake-site-data.mts   # after changing packages/core/src/seed.ts:
 
 The site ships inside the Expo web export (`apps/mobile/public`), so there is nothing extra to deploy. Leaflet (BSD-2), qrcode-generator (MIT) and Source Serif 4 (SIL OFL) are vendored there. Opening `/?app=1` always gives the app, even on a desktop.
 
+`/?aed=<id>` opens the app on one device, and `/site/stikeri.html` prints an A4 sheet with a QR sticker for each (open it on the live site: the codes point to the address it is opened from).
+
 ## Try the whole idea (drill environment)
 
 `npm run dev`, open http://127.0.0.1:5180. Every screen carries a yellow „УЧЕНИЕ“ strip: this environment has 18 simulated responders. The AEDs on its map are the real ones listed under [AED data](#aed-data-where-every-point-comes-from); there are no made-up devices.
@@ -75,8 +78,9 @@ The site ships inside the Expo web export (`apps/mobile/public`), so there is no
 2. **Responder**: log in as Доброволец in another tab and finish „Готовност“ (terms, location consent, the 5-question knowledge check), set a position, „Достъпен съм“, then start a drill nearby. Accept „Нося дефибрилатор“ and use „Симулирай придвижване“. „⚠ Опасно е — оттеглям се“ pulls out without counting as a decline.
 3. **Bystander**: „Човек в безсъзнание“ → 112 → CPR guide → „Безопасно ли е?“ → „Извикай обучени хора наблизо“ (flag `public_alerts`). „Не“ sends nobody.
 4. **Add an AED → verify**: „Добави дефибрилатор“, then Верификатор → Конзола → Проверка.
-5. **Coverage**: Покритие shows the walking-time heatmap for now / weekday / night / 24/7-only.
-6. **Organisation** (the paid side): log in as Отговорник безопасност → Организация. A demo employer with 3 sites and 10 items (4 AEDs, extinguishers, first-aid kits): what is due, reminders (simulated e-mails), the draft-ordinance checklist, a CSV report. The demo employer's AEDs stay in its registry; press „Покажи на картата“ on one to list it during a drill. A listed AED shows „✓ поддръжката се следи“ or „⚠ просрочена“ on the map, and one with an expired battery or pads is never offered to a runner.
+5. **Report a problem**: „Сигнализирай проблем“ on a device → Верификатор → Конзола → Проверка → „Проверен, наред е“ or „Няма го, свали от картата“. While a report is open the device carries a warning and no runner is sent to it. The owner of a listed device can clear it too.
+6. **Coverage**: Покритие shows the walking-time heatmap for now / weekday / night / 24/7-only.
+7. **Organisation** (the paid side): log in as Отговорник безопасност → Организация. A demo employer with 3 sites and 10 items (4 AEDs, extinguishers, first-aid kits): what is due, reminders (simulated e-mails), the draft-ordinance checklist, a CSV report. The demo employer's AEDs stay in its registry; press „Покажи на картата“ on one to list it during a drill. A listed AED shows „✓ поддръжката се следи“ or „⚠ просрочена“ on the map, and one with an expired battery or pads is never offered to a runner.
 
 Why each piece exists (business model, the law, firstaid.bg, the mentor's five volunteer questions): [docs/SUNDAY.md](docs/SUNDAY.md).
 

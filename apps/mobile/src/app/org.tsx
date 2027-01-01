@@ -1,4 +1,4 @@
-import { CHECK_LABEL, KIND_LABEL, type CheckKey, type EquipmentKind } from '@defikarta/core';
+import { CHECK_LABEL, KIND_LABEL, REPORT_LABEL, type CheckKey, type EquipmentKind, type ReportKind } from '@defikarta/core';
 import { router } from 'expo-router';
 import { Bell, BriefcaseMedical, FileSpreadsheet, FireExtinguisher, LogOut, MapPin, Wrench, Zap, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
@@ -116,6 +116,12 @@ function Body() {
               </Row>
             )}
             {e.kind === 'aed' && e.listedAedId && e.gaps.length > 0 && <Banner kind="caution">По проекта на наредбата на МЗ липсва: {e.gaps.map((g: string) => data.checklistLabels[g]).join('; ')}.</Banner>}
+            {e.reports.length > 0 && (
+              <>
+                <Banner kind="danger">Сигнал: {e.reports.map((r: any) => REPORT_LABEL[r.kind as ReportKind].toLowerCase()).join(', ')}. Уредът не се предлага на доброволци, докато не го провериш.</Banner>
+                <Button kind="success" title="Проверих го, наред е" onPress={async () => { try { await api('/api/rpc/resolve_report', { id: e.reports[0].id, outcome: 'ok' }); } catch (x) { setMsg((x as Error).message); } reload(); }} />
+              </>
+            )}
             {open === e.id ? <LogForm eq={e} done={() => (setOpen(null), reload())} /> : <Button kind="glass" icon={Wrench} title="Отбележи дейност" onPress={() => setOpen(e.id)} />}
           </Card>
         );

@@ -10,7 +10,7 @@
     "web": "npm run dev -w @defikarta/web",
     "server": "npm run start -w @defikarta/server",
     "mobile": "npm run start -w @defikarta/mobile",
-    "test": "npm test -w @defikarta/core",
+    "test": "npm test -w @defikarta/core && npm test -w @defikarta/server",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "overrides": {

@@ -1,4 +1,4 @@
-import { CHECK_LABEL, KIND_LABEL, type CheckKey, type EquipmentKind } from '@defikarta/core';
+import { CHECK_LABEL, KIND_LABEL, REPORT_LABEL, type CheckKey, type EquipmentKind, type ReportKind } from '@defikarta/core';
 import { useState } from 'react';
 import { api, getToken, useLive, type Me } from '../api';
 
@@ -90,6 +90,12 @@ function OrgBody() {
           </ul>
           {e.kind === 'aed' && e.gaps.length > 0 && e.listedAedId && (
             <p className="hint warn">По проекта на наредбата на МЗ липсва: {e.gaps.map((g: string) => data.checklistLabels[g]).join('; ')}.</p>
+          )}
+          {e.reports.length > 0 && (
+            <div className="hint warn">
+              Сигнал: {e.reports.map((r: any) => REPORT_LABEL[r.kind as ReportKind].toLowerCase()).join(', ')}. Уредът не се предлага на доброволци, докато не го провериш.{' '}
+              <button className="ghost" onClick={async () => { try { await api('/api/rpc/resolve_report', { id: e.reports[0].id, outcome: 'ok' }); } catch (x) { setMsg((x as Error).message); } reload(); }}>Проверих го, наред е</button>
+            </div>
           )}
           <div className="row">
             <button className="ghost" onClick={() => setOpen(open === `log:${e.id}` ? null : `log:${e.id}`)}>Отбележи дейност</button>

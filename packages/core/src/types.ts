@@ -1,3 +1,5 @@
+import type { ReportKind } from './report';
+
 export interface LatLon {
   lat: number;
   lon: number;
@@ -27,6 +29,8 @@ export interface Aed extends LatLon {
   schoolHours?: boolean;
   /** Only for devices whose owner tracks maintenance here: 'tracked' = checks up to date, 'overdue' = something is late. */
   maintenance?: 'tracked' | 'overdue';
+  /** An open fault report (report.ts): shown as a warning, and never offered to a volunteer runner. */
+  reported?: ReportKind;
 }
 
 export type OpenState = 'open' | 'closed' | 'unknown';

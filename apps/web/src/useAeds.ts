@@ -1,4 +1,4 @@
-import { fetchOsmAeds, mergeAeds, openState, rankAeds, SEED_AEDS, type Aed, type LatLon, type RankedAed } from '@defikarta/core';
+import { applyReports, fetchOsmAeds, mergeAeds, openState, rankAeds, SEED_AEDS, type Aed, type LatLon, type PublicReport, type RankedAed } from '@defikarta/core';
 import { useEffect, useMemo, useState } from 'react';
 
 const CACHE_KEY = 'aeds:v2';
@@ -6,6 +6,8 @@ const CACHE_KEY = 'aeds:v2';
 interface Cached {
   osm: Aed[];
   local: Aed[];
+  /** Open fault reports (absent in caches from older versions). */
+  reports?: PublicReport[];
 }
 
 function readCache(): Cached {
@@ -51,7 +53,7 @@ export function useAeds(coords: LatLon | null): { ranked: RankedAed[]; offline: 
       .finally(finish);
     fetch('/api/aeds')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j: { aeds?: Aed[] }) => (Array.isArray(j?.aeds) ? !cancelled && update({ local: j.aeds }) : Promise.reject(new Error('bad /api/aeds'))))
+      .then((j: { aeds?: Aed[]; reports?: PublicReport[] }) => (Array.isArray(j?.aeds) ? !cancelled && update({ local: j.aeds, reports: Array.isArray(j.reports) ? j.reports : [] }) : Promise.reject(new Error('bad /api/aeds'))))
       .catch(() => (apiOk = false))
       .finally(finish);
     return () => {
@@ -59,7 +61,7 @@ export function useAeds(coords: LatLon | null): { ranked: RankedAed[]; offline: 
     };
   }, []);
 
-  const aeds = useMemo(() => mergeAeds(data.osm, data.local.length ? data.local : SEED_AEDS), [data]);
+  const aeds = useMemo(() => applyReports(mergeAeds(data.osm, data.local.length ? data.local : SEED_AEDS), data.reports), [data]);
   const ranked = useMemo(
     () => (coords ? rankAeds(aeds, coords) : aeds.map((a) => ({ ...a, distanceM: NaN, walkMin: NaN, open: openState(a.openingHours) }))),
     [aeds, coords],

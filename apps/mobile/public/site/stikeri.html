@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR стикери · ДефиКарта</title>
+<meta name="robots" content="noindex">
+<style>
+  @font-face { font-family: Manrope; font-weight: 600; src: url(/fonts/Manrope_600SemiBold.ttf); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(/fonts/Manrope_800ExtraBold.ttf); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font: 600 16px/1.45 Manrope, Arial, sans-serif; color: #0B0D12; background: #F3F4F6; }
+  header { max-width: 190mm; margin: 0 auto 20px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; }
+  button { font: inherit; padding: 12px 18px; border: 0; border-radius: 12px; background: #E1112D; color: #fff; cursor: pointer; }
+  #sheet { max-width: 190mm; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(90mm, 1fr)); gap: 6mm; }
+  .s { background: #fff; border: 1.5px solid #E1112D; border-radius: 5mm; padding: 5mm; display: flex; gap: 5mm; align-items: center; break-inside: avoid; }
+  .s svg { width: 34mm; height: 34mm; flex: none; }
+  .s b { display: block; font-weight: 800; font-size: 20px; line-height: 1.15; color: #B30C22; }
+  .s p { margin: 2mm 0 0; font-size: 12.5px; line-height: 1.35; }
+  @media print { body { background: #fff; padding: 0; } header { display: none; } @page { size: A4; margin: 10mm; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>QR стикери за дефибрилаторите</h1>
+  <p>Всеки код отваря ДефиКарта точно на този уред. Оттам се подава и сигнал за проблем. Лепи се само с разрешение на собственика.</p>
+  <button onclick="print()">Отпечатай (A4)</button>
+</header>
+<main id="sheet"></main>
+<script src="/vendor/qrcode.js"></script>
+<script>
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function render(aeds) {
+    document.getElementById('sheet').innerHTML = aeds.map(function (a) {
+      var qr = qrcode(0, 'M');
+      qr.addData(location.origin + '/?aed=' + encodeURIComponent(a.id)); // same link as core/report.ts aedLink
+      qr.make();
+      return '<section class="s">' + qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) +
+        '<div><b>Дефибрилатор</b>' + esc(a.name) + '<p>Индикаторът не е зелен, уредът пиука или липсва? Сканирай и сигнализирай.<br>Спешен случай: първо 112.</p></div></section>';
+    }).join('');
+  }
+  // The list from the server when it answers, otherwise the one shipped with the site.
+  fetch('/api/aeds').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { if (!d.aeds.length) throw 0; render(d.aeds); })
+    .catch(function () { return fetch('data/site-data.json').then(function (r) { return r.json(); }).then(function (d) { render(d.aeds); }); });
+</script>
+</body>
+</html>

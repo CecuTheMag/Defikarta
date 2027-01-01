@@ -37,10 +37,10 @@ export function SosButton({ compact }: { compact?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  sos: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.red, paddingHorizontal: 16, overflow: 'hidden', ...shadow.glow },
+  sos: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.red, paddingHorizontal: 16, paddingVertical: 10, overflow: 'hidden', ...shadow.glow },
   icon: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   iconCompact: { width: 40, height: 40, borderRadius: 20 },
-  text: { ...(type.title as object), fontSize: 24, lineHeight: 28, color: '#fff' },
+  text: { ...(type.title as object), fontSize: 22, lineHeight: 26, color: '#fff' },
   textCompact: { fontSize: 20, lineHeight: 24 },
   sub: { ...(type.caption as object), color: 'rgba(255,255,255,0.88)', fontSize: 14 },
 });
